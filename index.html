@@ -1,0 +1,1795 @@
+"<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, user-scalable=no\">
+    <title>Let's Run It Back - Sophomore VP 2029</title>
+    <link href=\"https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap\" rel=\"stylesheet\">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #09090b;
+            --surface: #18181b;
+            --primary-red: #ef4444;
+            --primary-glow: #f87171;
+            --secondary-green: #22c55e;
+            --accent-yellow: #eab308;
+            --text-white: #ffffff;
+            --muted: #71717a;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-retro {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        /* Scanlines effect */
+        .scanlines {
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+        }
+
+        /* Animations */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px var(--primary-red), 0 0 10px var(--primary-red); }
+            50% { box-shadow: 0 0 20px var(--primary-red), 0 0 40px var(--primary-red); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scoreFloat {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .blink { animation: blink 1s step-end infinite; }
+        .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        .float { animation: float 3s ease-in-out infinite; }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .shake { animation: shake 0.3s ease-in-out; }
+
+        .neon-glow {
+            box-shadow: 0 0 10px var(--primary-red), 0 0 20px var(--primary-red);
+        }
+
+        .neon-glow-text {
+            text-shadow: 0 0 10px var(--primary-red), 0 0 20px var(--primary-red);
+        }
+
+        /* Buttons */
+        .pixel-btn {
+            font-family: 'Press Start 2P', cursive;
+            text-transform: uppercase;
+            font-size: 0.6rem;
+            padding: 1rem 1.5rem;
+            background-color: var(--primary-red);
+            color: white;
+            border: 3px solid white;
+            box-shadow: 4px 4px 0px 0px white;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .pixel-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px white;
+        }
+
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px white;
+        }
+
+        .pixel-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Cards */
+        .retro-card {
+            background-color: var(--surface);
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .retro-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-red), var(--accent-yellow), var(--secondary-green));
+        }
+
+        /* Input */
+        .game-input {
+            background: black;
+            border: none;
+            border-bottom: 2px solid var(--primary-red);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            padding: 1rem;
+            text-align: center;
+            width: 100%;
+            outline: none;
+        }
+
+        .game-input:focus {
+            border-bottom-color: var(--accent-yellow);
+        }
+
+        .game-input::placeholder {
+            color: var(--muted);
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Landing Screen */
+        #landing {
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.8;
+        }
+
+        @media (min-width: 640px) {
+            .title { font-size: 2rem; }
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .slogan-card {
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+        }
+
+        .slogan-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .campaign-points {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .campaign-point {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(24, 24, 27, 0.5);
+            padding: 1rem;
+            border-left: 4px solid var(--primary-red);
+            text-align: left;
+        }
+
+        .campaign-point svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-red);
+            flex-shrink: 0;
+        }
+
+        .name-input-section {
+            max-width: 400px;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .name-label {
+            font-size: 0.6rem;
+            color: var(--primary-red);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .start-section {
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .leaderboard-link {
+            margin-top: 1.5rem;
+            color: var(--muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .leaderboard-link:hover {
+            color: var(--primary-red);
+        }
+
+        /* Game Screen */
+        #game {
+            padding: 1rem;
+            align-items: center;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .game-title {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .game-subtitle {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 0.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .hud-left, .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .hud-item {
+            font-size: 0.6rem;
+        }
+
+        .hud-label {
+            color: var(--muted);
+        }
+
+        .hud-value {
+            color: var(--accent-yellow);
+        }
+
+        .hud-value.danger {
+            color: var(--primary-red);
+        }
+
+        .combo-display {
+            color: var(--secondary-green);
+            font-size: 0.6rem;
+        }
+
+        .lives-display {
+            display: flex;
+            gap: 4px;
+        }
+
+        .heart {
+            width: 20px;
+            height: 20px;
+        }
+
+        .heart.full {
+            color: var(--primary-red);
+            fill: var(--primary-red);
+        }
+
+        .heart.empty {
+            color: var(--muted);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            height: 450px;
+            background: #000;
+            border: 4px solid var(--surface);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+            cursor: none;
+            touch-action: none;
+        }
+
+        @media (max-width: 640px) {
+            .game-container {
+                height: 400px;
+            }
+        }
+
+        .game-stars {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            opacity: 0.2;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .countdown {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            font-size: 4rem;
+            color: var(--primary-red);
+        }
+
+        .pause-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 30;
+        }
+
+        .pause-overlay.active {
+            display: flex;
+        }
+
+        .pause-title {
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+            margin-bottom: 1rem;
+        }
+
+        .pause-hint {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .falling-item {
+            position: absolute;
+            padding: 8px;
+            border-radius: 8px;
+            transform: translate(-50%, -50%);
+            transition: none;
+        }
+
+        .falling-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .falling-item.rare {
+            box-shadow: 0 0 10px var(--secondary-green), 0 0 20px var(--secondary-green);
+        }
+
+        .score-effect {
+            position: absolute;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            pointer-events: none;
+            animation: scoreFloat 1s ease-out forwards;
+        }
+
+        .player {
+            position: absolute;
+            bottom: 16px;
+            transform: translateX(-50%);
+            transition: left 0.05s linear;
+        }
+
+        .player-platform {
+            width: 60px;
+            height: 50px;
+            background: var(--primary-red);
+            border: 2px solid white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+
+        .player-platform svg {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-yellow);
+        }
+
+        .player-glow {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: 8px;
+            background: var(--primary-red);
+            filter: blur(12px);
+            opacity: 0.5;
+        }
+
+        .game-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-item svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Game Over Screen */
+        #gameover {
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .gameover-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-message {
+            font-size: 0.7rem;
+            margin-bottom: 2rem;
+        }
+
+        .score-card {
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .score-label {
+            font-size: 0.6rem;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .final-score {
+            font-size: 2.5rem;
+            color: var(--accent-yellow);
+        }
+
+        @media (min-width: 640px) {
+            .final-score { font-size: 3rem; }
+        }
+
+        .rank-display {
+            margin-top: 1rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .rank-display span {
+            color: var(--primary-red);
+        }
+
+        .player-display {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        .player-display span {
+            color: white;
+        }
+
+        .campaign-message {
+            background: rgba(24, 24, 27, 0.5);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            max-width: 400px;
+        }
+
+        .campaign-message svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-red);
+            margin-bottom: 0.75rem;
+        }
+
+        .campaign-message p {
+            font-size: 0.9rem;
+            color: #d4d4d8;
+            line-height: 1.6;
+        }
+
+        .campaign-message span {
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .action-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .share-btn {
+            background-color: var(--secondary-green);
+        }
+
+        .secondary-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .secondary-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .secondary-btn:hover {
+            color: var(--primary-red);
+        }
+
+        .secondary-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Leaderboard Screen */
+        #leaderboard {
+            padding: 1rem;
+        }
+
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--surface);
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .back-btn, .refresh-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: white;
+        }
+
+        .refresh-btn:hover {
+            color: var(--primary-red);
+        }
+
+        .refresh-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .leaderboard-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .leaderboard-title-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .leaderboard-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .leaderboard-title-row svg {
+            width: 32px;
+            height: 32px;
+            color: var(--accent-yellow);
+        }
+
+        .leaderboard-main-title {
+            font-size: 1.2rem;
+        }
+
+        .leaderboard-subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .leaderboard-subtitle span {
+            color: var(--primary-red);
+        }
+
+        .leaderboard-table {
+            width: 100%;
+        }
+
+        .leaderboard-table-header {
+            display: grid;
+            grid-template-columns: 60px 1fr 80px;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--surface);
+            font-size: 0.6rem;
+            color: var(--primary-red);
+        }
+
+        .leaderboard-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 80px;
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid rgba(24, 24, 27, 0.5);
+            align-items: center;
+        }
+
+        .leaderboard-row:hover {
+            background: rgba(24, 24, 27, 0.3);
+        }
+
+        .leaderboard-row.gold {
+            background: rgba(234, 179, 8, 0.1);
+            border-left: 4px solid var(--accent-yellow);
+        }
+
+        .leaderboard-row.silver {
+            background: rgba(161, 161, 170, 0.1);
+            border-left: 4px solid #a1a1aa;
+        }
+
+        .leaderboard-row.bronze {
+            background: rgba(217, 119, 6, 0.1);
+            border-left: 4px solid #d97706;
+        }
+
+        .rank-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rank-cell svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .rank-cell .crown {
+            color: var(--accent-yellow);
+        }
+
+        .rank-cell .medal-silver {
+            color: #d4d4d8;
+        }
+
+        .rank-cell .medal-bronze {
+            color: #d97706;
+        }
+
+        .rank-number {
+            font-size: 0.6rem;
+            color: var(--muted);
+        }
+
+        .player-name-cell {
+            color: white;
+        }
+
+        .score-cell {
+            text-align: right;
+            font-size: 0.7rem;
+            color: var(--accent-yellow);
+        }
+
+        .empty-leaderboard {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-leaderboard svg {
+            width: 48px;
+            height: 48px;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 0.6rem;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-subtitle {
+            color: #52525b;
+            margin-bottom: 1.5rem;
+        }
+
+        .leaderboard-play-btn {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .leaderboard-footer {
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid var(--surface);
+            margin-top: auto;
+        }
+
+        .footer-text {
+            font-size: 0.6rem;
+            color: #52525b;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            border: 1px solid var(--primary-red);
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Scanlines overlay -->
+    <div class=\"scanlines\"></div>
+
+    <!-- Toast notification -->
+    <div id=\"toast\" class=\"toast font-retro\" style=\"font-size: 0.6rem;\"></div>
+
+    <!-- Landing Screen -->
+    <div id=\"landing\" class=\"screen active\">
+        <h1 class=\"font-retro title\">
+            LET'S <span class=\"neon-glow-text\" style=\"color: var(--primary-red);\">RUN IT</span> BACK
+        </h1>
+        <p class=\"subtitle\">Sophomore VP Campaign 2029</p>
+
+        <div class=\"retro-card slogan-card\">
+            <p class=\"slogan-text\">
+                \"I've done it before,<br>
+                <span style=\"color: var(--primary-red);\">I'll do it again.</span><br>
+                I'll support you as a class.\"
+            </p>
+        </div>
+
+        <div class=\"campaign-points\">
+            <div class=\"campaign-point fade-in\" style=\"animation-delay: 0.1s;\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/>
+                    <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/>
+                    <path d=\"M4 22h16\"/>
+                    <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/>
+                    <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/>
+                    <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>
+                </svg>
+                <span>Led freshmen to victory in ALL competitions</span>
+            </div>
+            <div class=\"campaign-point fade-in\" style=\"animation-delay: 0.25s;\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/>
+                    <circle cx=\"9\" cy=\"7\" r=\"4\"/>
+                    <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/>
+                    <path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>
+                </svg>
+                <span>Engaged with sports & community</span>
+            </div>
+            <div class=\"campaign-point fade-in\" style=\"animation-delay: 0.4s;\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>
+                </svg>
+                <span>Will support YOU as a class</span>
+            </div>
+        </div>
+
+        <div id=\"nameInputSection\" class=\"name-input-section hidden\">
+            <label class=\"font-retro name-label\">ENTER YOUR NAME</label>
+            <input type=\"text\" id=\"playerNameInput\" class=\"game-input\" placeholder=\"Your name...\" maxlength=\"20\" autofocus>
+        </div>
+
+        <div class=\"start-section\">
+            <button id=\"insertCoinBtn\" class=\"pixel-btn pulse-glow\" style=\"width: 100%;\">
+                <span class=\"blink\">INSERT COIN</span>
+            </button>
+            <button id=\"startGameBtn\" class=\"pixel-btn hidden\" style=\"width: 100%;\">
+                🎮 START GAME
+            </button>
+        </div>
+
+        <button id=\"viewLeaderboardBtn\" class=\"leaderboard-link\">
+            <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                <path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/>
+                <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/>
+                <path d=\"M4 22h16\"/>
+                <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/>
+                <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/>
+                <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>
+            </svg>
+            View Leaderboard
+            <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                <path d=\"m9 18 6-6-6-6\"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id=\"game\" class=\"screen\">
+        <div class=\"game-header\">
+            <h1 class=\"font-retro game-title\">
+                LET'S <span style=\"color: var(--primary-red);\">RUN IT</span> BACK
+            </h1>
+            <p class=\"game-subtitle\">Catch votes, avoid homework!</p>
+        </div>
+
+        <div class=\"game-hud\">
+            <div class=\"hud-left\">
+                <div class=\"font-retro hud-item\">
+                    <span class=\"hud-label\">SCORE:</span>
+                    <span id=\"scoreDisplay\" class=\"hud-value\">0</span>
+                </div>
+                <div id=\"comboDisplay\" class=\"font-retro combo-display hidden\"></div>
+            </div>
+            <div class=\"hud-right\">
+                <div id=\"livesDisplay\" class=\"lives-display\"></div>
+                <div class=\"font-retro hud-item\">
+                    <span class=\"hud-label\">TIME:</span>
+                    <span id=\"timeDisplay\" class=\"hud-value\">45s</span>
+                </div>
+            </div>
+        </div>
+
+        <div id=\"gameContainer\" class=\"game-container\">
+            <div class=\"game-stars\" id=\"gameStars\"></div>
+            
+            <div id=\"countdown\" class=\"countdown font-retro neon-glow-text\"></div>
+            
+            <div id=\"pauseOverlay\" class=\"pause-overlay\">
+                <p class=\"font-retro pause-title\">PAUSED</p>
+                <p class=\"pause-hint\">Press P or ESC to continue</p>
+            </div>
+
+            <div id=\"itemsContainer\"></div>
+            <div id=\"effectsContainer\"></div>
+
+            <div id=\"player\" class=\"player\">
+                <div class=\"player-platform\">
+                    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                        <path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/>
+                        <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/>
+                        <path d=\"M4 22h16\"/>
+                        <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/>
+                        <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/>
+                        <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>
+                    </svg>
+                </div>
+                <div class=\"player-glow\"></div>
+            </div>
+        </div>
+
+        <div class=\"game-legend\">
+            <div class=\"legend-item\" style=\"color: var(--primary-red);\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/>
+                    <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/>
+                </svg>
+                Votes +10
+            </div>
+            <div class=\"legend-item\" style=\"color: var(--accent-yellow);\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>
+                </svg>
+                Stars +25
+            </div>
+            <div class=\"legend-item\" style=\"color: #ec4899;\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>
+                </svg>
+                Support +15
+            </div>
+            <div class=\"legend-item\" style=\"color: var(--muted);\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20\"/>
+                </svg>
+                Avoid!
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id=\"gameover\" class=\"screen\">
+        <div id=\"confettiContainer\" class=\"confetti-container\"></div>
+
+        <h1 class=\"font-retro gameover-title\">GAME OVER</h1>
+        <p id=\"scoreMessage\" class=\"font-retro score-message\"></p>
+
+        <div class=\"retro-card score-card\">
+            <p class=\"font-retro score-label\">YOUR SCORE</p>
+            <p id=\"finalScore\" class=\"font-retro final-score neon-glow-text\">0</p>
+            <p id=\"rankDisplay\" class=\"rank-display\"></p>
+        </div>
+
+        <p id=\"playerDisplay\" class=\"player-display\">Player: <span></span></p>
+
+        <div class=\"campaign-message\">
+            <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                <polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>
+            </svg>
+            <p>
+                Thanks for playing! Remember to vote for
+                <span>Sophomore VP</span> - 
+                let's keep winning together!
+            </p>
+        </div>
+
+        <div class=\"action-buttons\">
+            <button id=\"playAgainBtn\" class=\"pixel-btn\">
+                🔄 PLAY AGAIN
+            </button>
+            <button id=\"shareBtn\" class=\"pixel-btn share-btn\">
+                📤 SHARE
+            </button>
+        </div>
+
+        <div class=\"secondary-actions\">
+            <button id=\"gameoverLeaderboardBtn\" class=\"secondary-btn\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/>
+                    <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/>
+                    <path d=\"M4 22h16\"/>
+                    <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/>
+                    <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/>
+                    <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>
+                </svg>
+                Leaderboard
+            </button>
+            <button id=\"homeBtn\" class=\"secondary-btn\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>
+                    <polyline points=\"9 22 9 12 15 12 15 22\"/>
+                </svg>
+                Home
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Screen -->
+    <div id=\"leaderboard\" class=\"screen\">
+        <header class=\"leaderboard-header\">
+            <button id=\"backBtn\" class=\"back-btn\">
+                <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"m12 19-7-7 7-7\"/>
+                    <path d=\"M19 12H5\"/>
+                </svg>
+                Back
+            </button>
+            <button id=\"refreshBtn\" class=\"refresh-btn\">
+                <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                    <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/>
+                    <path d=\"M21 3v5h-5\"/>
+                    <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/>
+                    <path d=\"M8 16H3v5\"/>
+                </svg>
+                Refresh
+            </button>
+        </header>
+
+        <main class=\"leaderboard-content\">
+            <div class=\"leaderboard-title-section\">
+                <div class=\"leaderboard-title-row\">
+                    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                        <path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/>
+                        <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/>
+                        <path d=\"M4 22h16\"/>
+                        <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/>
+                        <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/>
+                        <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>
+                    </svg>
+                    <h1 class=\"font-retro leaderboard-main-title\">LEADERBOARD</h1>
+                    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                        <path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/>
+                        <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/>
+                        <path d=\"M4 22h16\"/>
+                        <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/>
+                        <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/>
+                        <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>
+                    </svg>
+                </div>
+                <p class=\"leaderboard-subtitle\">
+                    Top Supporters | Total Plays: <span id=\"totalPlays\">0</span>
+                </p>
+            </div>
+
+            <div class=\"retro-card\">
+                <div id=\"leaderboardLoading\" class=\"empty-leaderboard\">
+                    <svg class=\"refresh-btn loading\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                        <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/>
+                        <path d=\"M21 3v5h-5\"/>
+                        <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/>
+                        <path d=\"M8 16H3v5\"/>
+                    </svg>
+                    <p class=\"font-retro empty-title\">LOADING...</p>
+                </div>
+
+                <div id=\"leaderboardEmpty\" class=\"empty-leaderboard hidden\">
+                    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">
+                        <polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>
+                    </svg>
+                    <p class=\"font-retro empty-title\">NO SCORES YET</p>
+                    <p class=\"empty-subtitle\">Be the first to play!</p>
+                    <button id=\"beFirstBtn\" class=\"pixel-btn\">PLAY NOW</button>
+                </div>
+
+                <div id=\"leaderboardTable\" class=\"leaderboard-table hidden\">
+                    <div class=\"font-retro leaderboard-table-header\">
+                        <div>RANK</div>
+                        <div>PLAYER</div>
+                        <div style=\"text-align: right;\">SCORE</div>
+                    </div>
+                    <div id=\"leaderboardRows\"></div>
+                </div>
+            </div>
+
+            <div id=\"leaderboardPlayBtn\" class=\"leaderboard-play-btn hidden\">
+                <button id=\"playFromLeaderboardBtn\" class=\"pixel-btn pulse-glow\">PLAY NOW</button>
+            </div>
+        </main>
+
+        <footer class=\"leaderboard-footer\">
+            <p class=\"font-retro footer-text\">LET'S RUN IT BACK</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============== GAME STATE ==============
+        const state = {
+            playerName: '',
+            score: 0,
+            lives: 3,
+            timeLeft: 45,
+            combo: 0,
+            playerX: 50,
+            items: [],
+            isPaused: false,
+            isPlaying: false,
+            gameLoop: null,
+            timerInterval: null,
+            spawnInterval: null,
+            leaderboard: [],
+            totalPlays: 0
+        };
+
+        const GAME_CONFIG = {
+            GAME_DURATION: 45,
+            SPAWN_INTERVAL: 800,
+            PLAYER_WIDTH: 15,
+            ITEM_TYPES: {
+                vote: { color: '#ef4444', points: 10, good: true },
+                star: { color: '#eab308', points: 25, good: true },
+                heart: { color: '#ec4899', points: 15, good: true },
+                book: { color: '#71717a', points: -5, good: false },
+                zap: { color: '#22c55e', points: 50, good: true, rare: true }
+            }
+        };
+
+        // ============== DOM ELEMENTS ==============
+        const screens = {
+            landing: document.getElementById('landing'),
+            game: document.getElementById('game'),
+            gameover: document.getElementById('gameover'),
+            leaderboard: document.getElementById('leaderboard')
+        };
+
+        const elements = {
+            insertCoinBtn: document.getElementById('insertCoinBtn'),
+            startGameBtn: document.getElementById('startGameBtn'),
+            nameInputSection: document.getElementById('nameInputSection'),
+            playerNameInput: document.getElementById('playerNameInput'),
+            viewLeaderboardBtn: document.getElementById('viewLeaderboardBtn'),
+            gameContainer: document.getElementById('gameContainer'),
+            player: document.getElementById('player'),
+            scoreDisplay: document.getElementById('scoreDisplay'),
+            timeDisplay: document.getElementById('timeDisplay'),
+            livesDisplay: document.getElementById('livesDisplay'),
+            comboDisplay: document.getElementById('comboDisplay'),
+            countdown: document.getElementById('countdown'),
+            pauseOverlay: document.getElementById('pauseOverlay'),
+            itemsContainer: document.getElementById('itemsContainer'),
+            effectsContainer: document.getElementById('effectsContainer'),
+            finalScore: document.getElementById('finalScore'),
+            scoreMessage: document.getElementById('scoreMessage'),
+            rankDisplay: document.getElementById('rankDisplay'),
+            playerDisplay: document.getElementById('playerDisplay'),
+            playAgainBtn: document.getElementById('playAgainBtn'),
+            shareBtn: document.getElementById('shareBtn'),
+            homeBtn: document.getElementById('homeBtn'),
+            gameoverLeaderboardBtn: document.getElementById('gameoverLeaderboardBtn'),
+            backBtn: document.getElementById('backBtn'),
+            refreshBtn: document.getElementById('refreshBtn'),
+            leaderboardLoading: document.getElementById('leaderboardLoading'),
+            leaderboardEmpty: document.getElementById('leaderboardEmpty'),
+            leaderboardTable: document.getElementById('leaderboardTable'),
+            leaderboardRows: document.getElementById('leaderboardRows'),
+            totalPlays: document.getElementById('totalPlays'),
+            leaderboardPlayBtn: document.getElementById('leaderboardPlayBtn'),
+            playFromLeaderboardBtn: document.getElementById('playFromLeaderboardBtn'),
+            beFirstBtn: document.getElementById('beFirstBtn'),
+            toast: document.getElementById('toast'),
+            confettiContainer: document.getElementById('confettiContainer'),
+            gameStars: document.getElementById('gameStars')
+        };
+
+        // ============== UTILITIES ==============
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        function showToast(message) {
+            elements.toast.textContent = message;
+            elements.toast.classList.add('show');
+            setTimeout(() => elements.toast.classList.remove('show'), 2000);
+        }
+
+        function createStars() {
+            elements.gameStars.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                elements.gameStars.appendChild(star);
+            }
+        }
+
+        function updateLives() {
+            elements.livesDisplay.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                heart.setAttribute('viewBox', '0 0 24 24');
+                heart.setAttribute('fill', i < state.lives ? 'currentColor' : 'none');
+                heart.setAttribute('stroke', 'currentColor');
+                heart.setAttribute('stroke-width', '2');
+                heart.classList.add('heart', i < state.lives ? 'full' : 'empty');
+                heart.innerHTML = '<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>';
+                elements.livesDisplay.appendChild(heart);
+            }
+        }
+
+        function getItemSVG(type) {
+            const svgs = {
+                vote: '<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/>',
+                star: '<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>',
+                heart: '<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>',
+                book: '<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20\"/>',
+                zap: '<polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/>'
+            };
+            return svgs[type] || svgs.vote;
+        }
+
+        // ============== LOCAL STORAGE ==============
+        function saveScore(name, score) {
+            const scores = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            scores.push({ 
+                id: Date.now(), 
+                player_name: name, 
+                score: score, 
+                timestamp: new Date().toISOString() 
+            });
+            scores.sort((a, b) => b.score - a.score);
+            localStorage.setItem('leaderboard', JSON.stringify(scores.slice(0, 100)));
+            return scores;
+        }
+
+        function loadLeaderboard() {
+            const scores = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            state.leaderboard = scores.slice(0, 20);
+            state.totalPlays = scores.length;
+            return state.leaderboard;
+        }
+
+        function getRank(score) {
+            const scores = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            const rank = scores.findIndex(s => s.score <= score);
+            return rank === -1 ? scores.length + 1 : rank + 1;
+        }
+
+        // ============== GAME LOGIC ==============
+        function startCountdown() {
+            let count = 3;
+            elements.countdown.textContent = count;
+            elements.countdown.style.display = 'flex';
+
+            const countInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    elements.countdown.textContent = count;
+                } else {
+                    clearInterval(countInterval);
+                    elements.countdown.style.display = 'none';
+                    startGame();
+                }
+            }, 1000);
+        }
+
+        function startGame() {
+            state.isPlaying = true;
+            state.score = 0;
+            state.lives = 3;
+            state.timeLeft = GAME_CONFIG.GAME_DURATION;
+            state.combo = 0;
+            state.items = [];
+            state.playerX = 50;
+            state.isPaused = false;
+
+            elements.itemsContainer.innerHTML = '';
+            elements.effectsContainer.innerHTML = '';
+            elements.scoreDisplay.textContent = '0';
+            elements.timeDisplay.textContent = state.timeLeft + 's';
+            elements.timeDisplay.classList.remove('danger');
+            elements.comboDisplay.classList.add('hidden');
+            elements.player.style.left = '50%';
+            updateLives();
+
+            // Start timer
+            state.timerInterval = setInterval(() => {
+                if (!state.isPaused) {
+                    state.timeLeft--;
+                    elements.timeDisplay.textContent = state.timeLeft + 's';
+                    if (state.timeLeft <= 10) {
+                        elements.timeDisplay.classList.add('danger');
+                    }
+                    if (state.timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+
+            // Start spawning items
+            state.spawnInterval = setInterval(() => {
+                if (!state.isPaused && state.isPlaying) {
+                    spawnItem();
+                }
+            }, GAME_CONFIG.SPAWN_INTERVAL);
+
+            // Start game loop
+            state.gameLoop = requestAnimationFrame(gameLoop);
+        }
+
+        function spawnItem() {
+            const types = ['vote', 'vote', 'vote', 'star', 'heart', 'book', 'book'];
+            if (Math.random() < 0.05) types.push('zap');
+            
+            const type = types[Math.floor(Math.random() * types.length)];
+            const x = Math.random() * 80 + 10;
+            
+            const item = {
+                id: Date.now() + Math.random(),
+                type: type,
+                x: x,
+                y: 0,
+                speed: 1 + Math.random() * 1.5 + (state.score / 500)
+            };
+
+            state.items.push(item);
+            renderItem(item);
+        }
+
+        function renderItem(item) {
+            const config = GAME_CONFIG.ITEM_TYPES[item.type];
+            const div = document.createElement('div');
+            div.className = 'falling-item' + (config.rare ? ' rare' : '');
+            div.id = 'item-' + item.id;
+            div.style.left = item.x + '%';
+            div.style.top = item.y + '%';
+            div.style.backgroundColor = config.color + '33';
+            div.style.border = '2px solid ' + config.color;
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', config.color);
+            svg.setAttribute('stroke-width', '2');
+            svg.innerHTML = getItemSVG(item.type);
+            div.appendChild(svg);
+            
+            elements.itemsContainer.appendChild(div);
+        }
+
+        function gameLoop() {
+            if (!state.isPlaying) return;
+
+            if (!state.isPaused) {
+                updateItems();
+            }
+
+            state.gameLoop = requestAnimationFrame(gameLoop);
+        }
+
+        function updateItems() {
+            const containerRect = elements.gameContainer.getBoundingClientRect();
+            const playerLeft = state.playerX - GAME_CONFIG.PLAYER_WIDTH / 2;
+            const playerRight = state.playerX + GAME_CONFIG.PLAYER_WIDTH / 2;
+
+            state.items = state.items.filter(item => {
+                item.y += item.speed * 0.5;
+
+                const itemEl = document.getElementById('item-' + item.id);
+                if (itemEl) {
+                    itemEl.style.top = item.y + '%';
+                }
+
+                // Check collision with player (catch zone: 82-92%)
+                if (item.y > 82 && item.y < 92) {
+                    if (item.x >= playerLeft && item.x <= playerRight) {
+                        catchItem(item);
+                        if (itemEl) itemEl.remove();
+                        return false;
+                    }
+                }
+
+                // Item fell off screen
+                if (item.y > 100) {
+                    const config = GAME_CONFIG.ITEM_TYPES[item.type];
+                    if (config.good) {
+                        state.lives -= 0.5;
+                        state.combo = 0;
+                        elements.comboDisplay.classList.add('hidden');
+                        updateLives();
+                        if (state.lives <= 0) {
+                            endGame();
+                        }
+                    }
+                    if (itemEl) itemEl.remove();
+                    return false;
+                }
+
+                return true;
+            });
+        }
+
+        function catchItem(item) {
+            const config = GAME_CONFIG.ITEM_TYPES[item.type];
+            
+            if (config.good) {
+                const comboBonus = Math.floor(state.combo / 5) * 5;
+                const points = config.points + comboBonus;
+                state.score += points;
+                state.combo++;
+                
+                if (state.combo > 2) {
+                    elements.comboDisplay.textContent = 'x' + state.combo + ' COMBO!';
+                    elements.comboDisplay.classList.remove('hidden');
+                }
+                
+                showScoreEffect(item.x, item.y, '+' + points, config.color);
+            } else {
+                state.score = Math.max(0, state.score + config.points);
+                state.combo = 0;
+                elements.comboDisplay.classList.add('hidden');
+                showScoreEffect(item.x, item.y, config.points, config.color);
+            }
+
+            elements.scoreDisplay.textContent = state.score;
+        }
+
+        function showScoreEffect(x, y, text, color) {
+            const effect = document.createElement('div');
+            effect.className = 'score-effect font-retro';
+            effect.textContent = text;
+            effect.style.left = x + '%';
+            effect.style.top = y + '%';
+            effect.style.color = color;
+            effect.style.textShadow = '0 0 10px ' + color;
+            elements.effectsContainer.appendChild(effect);
+            
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        function endGame() {
+            state.isPlaying = false;
+            clearInterval(state.timerInterval);
+            clearInterval(state.spawnInterval);
+            cancelAnimationFrame(state.gameLoop);
+
+            // Save score
+            saveScore(state.playerName, state.score);
+            const rank = getRank(state.score);
+
+            // Update game over screen
+            elements.finalScore.textContent = state.score;
+            elements.playerDisplay.querySelector('span').textContent = state.playerName;
+            elements.rankDisplay.innerHTML = 'Rank: <span>#' + rank + '</span>';
+
+            // Score message
+            let message, color;
+            if (state.score >= 500) { message = \"LEGENDARY VOTER!\"; color = \"var(--accent-yellow)\"; }
+            else if (state.score >= 300) { message = \"SUPER SUPPORTER!\"; color = \"var(--primary-red)\"; }
+            else if (state.score >= 150) { message = \"GREAT EFFORT!\"; color = \"var(--secondary-green)\"; }
+            else if (state.score >= 50) { message = \"NICE TRY!\"; color = \"#3b82f6\"; }
+            else { message = \"KEEP PRACTICING!\"; color = \"var(--muted)\"; }
+            
+            elements.scoreMessage.textContent = message;
+            elements.scoreMessage.style.color = color;
+
+            // Create confetti
+            createConfetti();
+
+            showScreen('gameover');
+        }
+
+        function createConfetti() {
+            elements.confettiContainer.innerHTML = '';
+            const colors = ['#ef4444', '#eab308', '#22c55e', '#ec4899'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[i % colors.length];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-20px';
+                confetti.style.animation = `fall ${3 + Math.random() * 2}s linear ${Math.random() * 3}s infinite`;
+                elements.confettiContainer.appendChild(confetti);
+            }
+
+            // Add fall animation
+            if (!document.getElementById('confetti-style')) {
+                const style = document.createElement('style');
+                style.id = 'confetti-style';
+                style.textContent = `
+                    @keyframes fall {
+                        0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+                        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function togglePause() {
+            if (!state.isPlaying) return;
+            state.isPaused = !state.isPaused;
+            elements.pauseOverlay.classList.toggle('active', state.isPaused);
+        }
+
+        // ============== LEADERBOARD ==============
+        function renderLeaderboard() {
+            loadLeaderboard();
+            
+            elements.totalPlays.textContent = state.totalPlays;
+            elements.leaderboardLoading.classList.add('hidden');
+
+            if (state.leaderboard.length === 0) {
+                elements.leaderboardEmpty.classList.remove('hidden');
+                elements.leaderboardTable.classList.add('hidden');
+                elements.leaderboardPlayBtn.classList.add('hidden');
+            } else {
+                elements.leaderboardEmpty.classList.add('hidden');
+                elements.leaderboardTable.classList.remove('hidden');
+                elements.leaderboardPlayBtn.classList.remove('hidden');
+
+                elements.leaderboardRows.innerHTML = '';
+                state.leaderboard.forEach((entry, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'leaderboard-row';
+                    if (index === 0) row.classList.add('gold');
+                    else if (index === 1) row.classList.add('silver');
+                    else if (index === 2) row.classList.add('bronze');
+
+                    let rankContent;
+                    if (index === 0) {
+                        rankContent = '<svg class=\"crown\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"><path d=\"m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14\"/></svg>';
+                    } else if (index === 1) {
+                        rankContent = '<svg class=\"medal-silver\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"6\"/><path d=\"M15.477 12.89 17 22l-5-3-5 3 1.523-9.11\"/></svg>';
+                    } else if (index === 2) {
+                        rankContent = '<svg class=\"medal-bronze\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"6\"/><path d=\"M15.477 12.89 17 22l-5-3-5 3 1.523-9.11\"/></svg>';
+                    } else {
+                        rankContent = '<span class=\"font-retro rank-number\">' + (index + 1) + '</span>';
+                    }
+
+                    row.innerHTML = `
+                        <div class=\"rank-cell\">${rankContent}</div>
+                        <div class=\"player-name-cell\">${entry.player_name}</div>
+                        <div class=\"score-cell font-retro\">${entry.score.toLocaleString()}</div>
+                    `;
+                    elements.leaderboardRows.appendChild(row);
+                });
+            }
+        }
+
+        // ============== EVENT LISTENERS ==============
+        // Landing screen
+        elements.insertCoinBtn.addEventListener('click', () => {
+            elements.insertCoinBtn.classList.add('hidden');
+            elements.nameInputSection.classList.remove('hidden');
+            elements.startGameBtn.classList.remove('hidden');
+            elements.playerNameInput.focus();
+        });
+
+        elements.playerNameInput.addEventListener('input', () => {
+            elements.startGameBtn.disabled = !elements.playerNameInput.value.trim();
+        });
+
+        elements.playerNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && elements.playerNameInput.value.trim()) {
+                state.playerName = elements.playerNameInput.value.trim();
+                createStars();
+                showScreen('game');
+                startCountdown();
+            }
+        });
+
+        elements.startGameBtn.addEventListener('click', () => {
+            if (elements.playerNameInput.value.trim()) {
+                state.playerName = elements.playerNameInput.value.trim();
+                createStars();
+                showScreen('game');
+                startCountdown();
+            }
+        });
+
+        elements.viewLeaderboardBtn.addEventListener('click', () => {
+            showScreen('leaderboard');
+            elements.leaderboardLoading.classList.remove('hidden');
+            elements.leaderboardTable.classList.add('hidden');
+            elements.leaderboardEmpty.classList.add('hidden');
+            setTimeout(renderLeaderboard, 300);
+        });
+
+        // Game controls
+        elements.gameContainer.addEventListener('mousemove', (e) => {
+            if (!state.isPlaying || state.isPaused) return;
+            const rect = elements.gameContainer.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            state.playerX = Math.max(GAME_CONFIG.PLAYER_WIDTH / 2, Math.min(100 - GAME_CONFIG.PLAYER_WIDTH / 2, x));
+            elements.player.style.left = state.playerX + '%';
+        });
+
+        elements.gameContainer.addEventListener('touchmove', (e) => {
+            if (!state.isPlaying || state.isPaused) return;
+            e.preventDefault();
+            const rect = elements.gameContainer.getBoundingClientRect();
+            const x = ((e.touches[0].clientX - rect.left) / rect.width) * 100;
+            state.playerX = Math.max(GAME_CONFIG.PLAYER_WIDTH / 2, Math.min(100 - GAME_CONFIG.PLAYER_WIDTH / 2, x));
+            elements.player.style.left = state.playerX + '%';
+        }, { passive: false });
+
+        document.addEventListener('keydown', (e) => {
+            if (!state.isPlaying) return;
+            
+            if (e.key === 'ArrowLeft' || e.key === 'a') {
+                state.playerX = Math.max(GAME_CONFIG.PLAYER_WIDTH / 2, state.playerX - 5);
+                elements.player.style.left = state.playerX + '%';
+            } else if (e.key === 'ArrowRight' || e.key === 'd') {
+                state.playerX = Math.min(100 - GAME_CONFIG.PLAYER_WIDTH / 2, state.playerX + 5);
+                elements.player.style.left = state.playerX + '%';
+            } else if (e.key === 'p' || e.key === 'Escape') {
+                togglePause();
+            }
+        });
+
+        // Game over screen
+        elements.playAgainBtn.addEventListener('click', () => {
+            showScreen('game');
+            startCountdown();
+        });
+
+        elements.shareBtn.addEventListener('click', async () => {
+            const shareText = `I just scored ${state.score} points in \"Let's Run It Back\"!
+
+Vote for Sophomore VP 2029!
+#LetsRunItBack #ClassOf2029`;
+            
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: \"Let's Run It Back\", text: shareText });
+                } else {
+                    await navigator.clipboard.writeText(shareText);
+                    showToast('Copied to clipboard!');
+                }
+            } catch (err) {
+                console.log('Share cancelled');
+            }
+        });
+
+        elements.homeBtn.addEventListener('click', () => {
+            elements.insertCoinBtn.classList.remove('hidden');
+            elements.nameInputSection.classList.add('hidden');
+            elements.startGameBtn.classList.add('hidden');
+            elements.playerNameInput.value = '';
+            showScreen('landing');
+        });
+
+        elements.gameoverLeaderboardBtn.addEventListener('click', () => {
+            showScreen('leaderboard');
+            elements.leaderboardLoading.classList.remove('hidden');
+            elements.leaderboardTable.classList.add('hidden');
+            elements.leaderboardEmpty.classList.add('hidden');
+            setTimeout(renderLeaderboard, 300);
+        });
+
+        // Leaderboard screen
+        elements.backBtn.addEventListener('click', () => {
+            if (state.score > 0) {
+                showScreen('gameover');
+            } else {
+                showScreen('landing');
+            }
+        });
+
+        elements.refreshBtn.addEventListener('click', () => {
+            elements.refreshBtn.classList.add('loading');
+            setTimeout(() => {
+                renderLeaderboard();
+                elements.refreshBtn.classList.remove('loading');
+            }, 500);
+        });
+
+        elements.playFromLeaderboardBtn.addEventListener('click', () => {
+            if (state.playerName) {
+                showScreen('game');
+                startCountdown();
+            } else {
+                showScreen('landing');
+            }
+        });
+
+        elements.beFirstBtn.addEventListener('click', () => {
+            showScreen('landing');
+        });
+
+        // Initialize
+        updateLives();
+    </script>
+</body>
+</html>
+"
